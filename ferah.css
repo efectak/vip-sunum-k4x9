@@ -1,0 +1,59 @@
+@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;
+  src:url(font/manrope-latin-ext-wght-normal.woff2) format('woff2-variations');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;
+  src:url(font/manrope-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+/* Seçilen tema: FERAH. Aydınlık zemin, yuvarlak köşeler, lacivert ve parlak mavi. */
+:root{
+  --baslik:"Manrope","Segoe UI",sans-serif;
+  --lacivert:#0a2a6b; --mavi:#1f5eff;
+  --zemin:#fff; --kutu:#e3ebf9; --cizgi:#dbe3f2; --yazi:#0a1c45; --soluk:#52607f; --koyu:#0a2a6b}
+
+html body{font-family:var(--baslik)}
+html .dugme{font-family:var(--baslik);border-radius:999px;border-width:1.5px;font-weight:700}
+html .dugme.dolu,html .ust .dugme{background:var(--mavi);border-color:var(--mavi);color:#fff}
+html h1{font-weight:800;text-transform:none;letter-spacing:-.04em;font-size:clamp(40px,5.8vw,84px);line-height:1.02;color:var(--lacivert)}
+html h1 em{font-style:normal;color:var(--mavi)}
+html h2{font-weight:800;letter-spacing:-.03em}
+html h3{font-weight:700}
+
+/* Yüzen beyaz üst menü */
+html .ust{inset:14px clamp(12px,3vw,40px) auto;background:#fff;color:var(--lacivert);border-radius:18px;padding:10px 12px 10px 20px;
+  box-shadow:0 10px 34px rgba(10,42,107,.16)}
+html.acilis:not(.menu-indi) .ust{transform:translateY(calc(-100% - 24px))}
+html .marka img{width:36px;height:35px;border-radius:0;object-fit:contain}
+html .marka span{font-weight:800;letter-spacing:-.02em;font-size:18px}
+html .ust nav{font-weight:600}
+
+/* Giriş */
+html .sahne{background:#dde5f2;color:var(--yazi)}
+html .sahne .etiket{top:108px}
+html .sahne-alt{background:linear-gradient(transparent,rgba(255,255,255,.9) 38%,#fff)}
+html .izgara i{background:rgba(10,42,107,.2)}
+html .kare{background:#1d55e0}
+html .kare-logo{font-family:var(--baslik);font-weight:800;letter-spacing:-.03em}
+html .kare-yazi{font-weight:700;letter-spacing:-.01em}
+/* Taslak aracı: açılışı tekrar oynatır. Yayında olmayacak. */
+html .tekrar{font:inherit;color:inherit;background:none;border:0;border-left:1px solid currentColor;margin-left:8px;padding-left:8px;cursor:pointer;text-decoration:underline}
+
+/* Alt bölümler */
+html section .etiket{display:none}
+html main>section{border:0}
+html main>section:nth-of-type(even):not(.bant){background:#f0f5fd}
+html .kart{border-radius:22px;border-color:var(--cizgi);box-shadow:0 14px 40px rgba(10,42,107,.07)}
+html .foto{background:#e3ebf9;color:#33477a}
+html .galeri .foto,html .kadro .foto,html #iletisim .foto{border-radius:18px}
+html .bant{background:linear-gradient(120deg,#0a2a6b,#1f5eff)}
+html .bant .dugme.dolu{background:#fff;border-color:#fff;color:var(--lacivert)}
+html footer{background:#f0f5fd}
+
+@media (max-width:900px) and (max-height:600px){
+  html .sahne{--kt:23%;--ky:16%}
+  html .sahne p{display:none}
+}
+@media (max-width:520px){
+  html .marka span{font-size:16px}
+  html .ust{padding-left:12px}
+}

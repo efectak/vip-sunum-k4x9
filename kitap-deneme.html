@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>VIP Kampüs Akademi · Deneme kitabı</title>
+<link rel="icon" href="gorsel/isaret-lacivert.png">
+<link rel="stylesheet" href="stil.css">
+<script type="module" src="js/ana.js"></script>
+</head>
+<body>
+
+<header class="ust">
+  <img src="gorsel/isaret-lacivert.png" alt="" width="36" height="35">
+  <span>VIP Kampüs Akademi</span>
+</header>
+
+<main class="vitrin">
+  <h1 class="gizli">Lise · YKS kitabı</h1>
+
+  <div class="sahne" id="sahne">
+    <canvas id="kitap-tuval" tabindex="0" aria-label="Lise · YKS kitabı. Açıkken sağ ve sol ok tuşlarıyla sayfa çevrilir."></canvas>
+  </div>
+
+  <div class="arac" id="arac" hidden>
+    <button type="button" id="geri" aria-label="Önceki sayfa">←</button>
+    <span id="sayfa-no" aria-live="polite"></span>
+    <button type="button" id="ileri" aria-label="Sonraki sayfa">→</button>
+    <button type="button" id="buyut" aria-pressed="false">Büyüt</button>
+    <button type="button" id="kapat">Kapat</button>
+  </div>
+
+  <div class="alt">
+    <button type="button" class="dugme dolu" id="ac" disabled>Kitabı aç</button>
+    <button type="button" class="dugme" id="oku">Yazı olarak oku</button>
+    <a class="dugme" id="basvur" target="_blank" rel="noopener">Başvur</a>
+    <a class="dugme" id="ara"></a>
+  </div>
+</main>
+
+<dialog id="yazi" aria-label="Lise · YKS kitabı, yazı olarak">
+  <form method="dialog"><button class="dugme dolu" autofocus>Kapat</button></form>
+  <div id="yazi-icerik"></div>
+</dialog>
+
+</body>
+</html>

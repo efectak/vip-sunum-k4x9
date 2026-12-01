@@ -5,6 +5,7 @@ const dokunmatik = matchMedia('(pointer: coarse)').matches;
 const kok = document.documentElement;
 const katmanAcik = () => document.body.classList.contains('kitaplik-acik');
 const $$ = s => [...document.querySelectorAll(s)];
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; // konum, adresteki bağlantıya göre kurulur (masadan dönüş, yenileme)
 
 // ---- Beliren öğeler (aşağıdan süzülür, hafifçe büyür)
 if (hareketsiz || !('IntersectionObserver' in window)) {
@@ -53,7 +54,13 @@ function paralaksCiz() {
 const planla = () => { if (!bekliyor) { bekliyor = true; requestAnimationFrame(paralaksCiz); } };
 addEventListener('scroll', planla, {passive: true});
 addEventListener('resize', () => { for (const o of paralaksOgeler) o.ust = undefined; planla(); });
-addEventListener('load', () => { for (const o of paralaksOgeler) o.ust = undefined; planla(); });
+addEventListener('load', () => {
+  for (const o of paralaksOgeler) o.ust = undefined;
+  // Masadan "Ana sayfa" ile dönünce (#kitaplik-bolum) görüntüler yüklendikten sonra kart yeniden ortalanır.
+  const hedefEl = location.hash.length > 1 ? document.querySelector(location.hash) : null;
+  if (hedefEl && hedefEl.id === 'kitaplik-bolum') scrollTo({top: Math.max(0, mutlakUst(hedefEl) - 70), behavior: 'instant'});
+  planla();
+});
 planla();
 
 // ---- Yumuşak kaydırma (yalnız fare tekerleği)

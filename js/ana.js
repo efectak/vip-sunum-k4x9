@@ -64,11 +64,16 @@ function hedefSayfa() {
   return sol ?? sag;
 }
 
+let sonArac = '';
 function aracYaz() {
   const i = hedefGorunum(), {sol, sag} = gorunum(i, n, cev.durum.tek);
-  $('sayfa-no').textContent = `${[sol, sag].filter(s => s !== null).map(s => s + 1).join('–')} / ${n}`;
+  const yazi = `${[sol, sag].filter(s => s !== null).map(s => s + 1).join('–')} / ${n}`, son = i === gorunumSayisi(n, cev.durum.tek) - 1;
+  const imza = `${yazi}|${i === 0}|${son}`;
+  if (imza === sonArac) return;   // çevirme sırasında her karede aynı değerleri yeniden yazmayalım
+  sonArac = imza;
+  $('sayfa-no').textContent = yazi;
   $('geri').disabled = i === 0;
-  $('ileri').disabled = i === gorunumSayisi(n, cev.durum.tek) - 1;
+  $('ileri').disabled = son;
 }
 
 function goster() {

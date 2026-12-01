@@ -231,7 +231,7 @@ if (/[?&]taslak/.test(location.search)) document.documentElement.classList.add('
       <a class="kitaplik-kart" href="#kitaplik" data-kitaplik aria-label="Kitaplığı aç: Lise · YKS kitabı">
         <picture>
           <source media="(max-aspect-ratio: 1/1)" srcset="masa/dikey/referans.jpg">
-          <img src="masa/yatay/referans.jpg" alt="Ahşap ders masasında lacivert Lise YKS kitabı" width="2592" height="1458" loading="lazy">
+          <img src="masa/yatay/referans.jpg" alt="Ahşap ders masasında lacivert Lise YKS kitabı" width="2592" height="1458">
         </picture>
         <span class="kitaplik-alt">
           <span><b>Lise · YKS</b><br>Kimler için, programlar, bir öğrencinin haftası</span>
@@ -447,9 +447,8 @@ addEventListener('scroll', () => { if (scrollY > 40 && kok.classList.contains('a
 if (kok.classList.contains('acilis')) acilisOynat();
 </script>
 <!-- Kitaplık: tam ekran katman, içinde ders masası (masa.html?gomulu) -->
-<div class="kitaplik" id="kitaplik" role="dialog" aria-modal="true" aria-label="Kitaplık" inert>
+<div class="kitaplik" id="kitaplik" aria-hidden="true" inert>
   <div class="kitaplik-bekle" id="kitaplik-bekle" aria-live="polite"><img src="gorsel/isaret.png" alt="" width="64"><span>Kitaplık</span></div>
-  <button type="button" class="kitaplik-geri" id="kitaplik-geri">← Ana sayfa</button>
 </div>
 <script type="module" src="js/anasayfa-kitaplik.js"></script>
 <script type="module" src="js/anasayfa-yumusak.js"></script>

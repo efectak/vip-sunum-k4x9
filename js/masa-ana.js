@@ -248,7 +248,8 @@ function ilkSonucuBildir(tamam) {
   if (ilkSonuc) return;
   ilkSonuc = true;
   hazirCoz(tamam);
-  if (gomulu) parent.postMessage({vip: 'masa-hazir', tamam}, location.origin); // ana sayfanın perdesi kalksın
+  dispatchEvent(new Event('masa-hazir')); // giriş perdesi (masa-sayfa.js) kalkar
+  if (gomulu) parent.postMessage({vip: 'masa-hazir', tamam}, location.origin);
 }
 
 function dongu(zaman) {

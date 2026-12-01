@@ -88,6 +88,15 @@ function donguDurdur() {
   if (kare !== null) cancelAnimationFrame(kare);
   kare = onceki = null;
   kareler.length = 0;
+  document.body.classList.remove('cevriliyor');
+}
+
+// Otomatik hafif kip: sayfa çevirme ortalama 26 ms'den (≈38 kare/sn) yavaşsa ışık/gren/paralaks kapanır ve çözünürlük düşer.
+let turToplam = 0, turKare = 0;
+function hafifKip() {
+  document.documentElement.classList.add('hafif');
+  try { sessionStorage.setItem('vipHafif', '1'); } catch { /* özel gezinme */ }
+  sahne?.kalite?.(0.7);
 }
 
 function dongu(zaman) {
@@ -97,8 +106,15 @@ function dongu(zaman) {
   // Arka plandan dönüşte yaprak sıçramasın diye bir kare en çok 50 ms sayılır.
   const suruyor = cev.ilerlet(Math.min(gecen, 50));
   goster();
+  if (masaSayfasi && gecen < 500) { turKare++; if (turKare > 3) turToplam += gecen; }   // ilk kareler ısınma sayılır
   if (suruyor) kare = requestAnimationFrame(dongu);
-  else { kare = onceki = null; olcumYaz(); }
+  else {
+    kare = onceki = null;
+    document.body.classList.remove('cevriliyor');
+    if (masaSayfasi && turKare >= 10 && turToplam / (turKare - 3) > 26 && !document.documentElement.classList.contains('hafif')) hafifKip();
+    turToplam = turKare = 0;
+    olcumYaz();
+  }
 }
 
 function adresGuncelle() {
@@ -123,6 +139,7 @@ function cevir(yon) {
   cev.iste(yon);
   goster();
   adresGuncelle();
+  if (cev.durum.cevirme) document.body.classList.add('cevriliyor');   // çevirirken tam ekran bindirmeler gizlenir
   if (kare === null && cev.durum.cevirme) kare = requestAnimationFrame(dongu);
 }
 
@@ -288,6 +305,7 @@ async function basla() {
           murekkep
         });
         ortak.sahne = sahne;
+        try { if (sessionStorage.getItem('vipHafif')) hafifKip(); } catch { /* özel gezinme */ }
         ortak.abone.push((y, e, b) => { sahne?.yerlestir(y, e, b); sahne?.ciz(); });
         ortak.duzenAbone.push((v, a) => sahne?.duzenDegis({sahne: v, acik: a}));
         sahne.yerlestir(ortak.yer, ortak.en, ortak.boy);

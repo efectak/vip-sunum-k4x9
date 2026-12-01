@@ -35,16 +35,17 @@ const PAR_ZOOM = 1.075, PAR_PX = 64;    // kapalıyken yakınlık ve en çok kay
 const masaIc = document.getElementById('masa-ic');
 const gecis = {tx: 0, ty: 0, s: 1};     // iç kabın şimdiki dönüşümü (tıklama isabeti için)
 const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const isikAna = document.getElementById('isik-ana'), isikParilti = document.getElementById('isik-parilti');
+const isikParilti = document.getElementById('isik-parilti');
+const hafifMi = () => document.documentElement.classList.contains('hafif'); // yavaş cihaz: paralaks ve ışık kapalı
 if (!azHareket) masaIc.style.transform = `scale(${PAR_ZOOM})`; // paralaks payı için baştan hafif yakın; ilk harekette sıçrama olmasın
 function paralaksAdim(gecen) {
-  if (azHareket) return false;
+  if (azHareket || hafifMi()) return false;
   const e = yumusat(t), pay = PAR_PX * (1 - 0.7 * e), olcek = PAR_ZOOM - (PAR_ZOOM - 1.02) * e;
   const k = 1 - Math.exp(-Math.max(gecen, 0) / 240);
   par.x += (par.hx - par.x) * k; par.y += (par.hy - par.y) * k;
   par.ix += (par.ihx - par.ix) * k; par.iy += (par.ihy - par.iy) * k;
   const konum = `translate3d(${(par.ix * innerWidth).toFixed(1)}px,${(par.iy * innerHeight).toFixed(1)}px,0)`;
-  if (isikAna) isikAna.style.transform = isikParilti.style.transform = konum;
+  if (isikParilti) isikParilti.style.transform = konum;
   // Bakış açısı: bütün masa katmanları birlikte kayar ve hafif büyür (yalnız dönüşüm: düzen/boyama yok).
   // Kayma, büyümenin sağladığı payı (kenarlarda boşluk görünmesin) aşmaz.
   const pay_x = Math.min(pay, innerWidth * (olcek - 1) * 0.46), pay_y = Math.min(pay * 0.7, innerHeight * (olcek - 1) * 0.46);

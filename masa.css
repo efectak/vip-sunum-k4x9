@@ -44,11 +44,14 @@ body.acik.masa-sayfa .alt{display:none}   /* okurken araç çubuğu yeter; düğ
 
 /* Fare ışığı: pencereden gelen sıcak ışık imleci izler; imlecin çevresi aydınlık, uzağı biraz loş kalır.
    Karıştırma kipi ve her karede yeniden boyama YOK: büyük, hazır gradyan katmanlar yalnızca kaydırılır (GPU), animasyon takılmaz. */
-.isik{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
-.isik-ana{position:absolute;left:0;top:0;width:320vmax;height:320vmax;margin:-160vmax 0 0 -160vmax;will-change:transform;
-  background:radial-gradient(closest-side,rgba(14,10,20,0) 0%,rgba(14,10,20,0) 16%,rgba(14,10,20,.2) 56%,rgba(14,10,20,.2) 100%)}
-.isik-parilti{position:absolute;left:0;top:0;width:96vmax;height:96vmax;margin:-48vmax 0 0 -48vmax;will-change:transform;
+.isik{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 46%,rgba(14,10,20,0) 55%,rgba(14,10,20,.22) 100%)}
+.isik-parilti{position:absolute;left:0;top:0;width:70vmax;height:70vmax;margin:-35vmax 0 0 -35vmax;will-change:transform;
   background:radial-gradient(closest-side,rgba(255,206,140,.22),rgba(255,206,140,0))}
+/* Sayfa çevrilirken tam ekran bindirmeler (ışık, gren) geçici gizlenir; zayıf ekran kartında her kare üst üste binen katmanlar yavaşlatır.
+   Yavaş çıkarsa site kendiliğinden "hafif kip"e geçer (js/ana.js): bindirmeler ve paralaks kapanır. */
+.cevriliyor .isik,.cevriliyor .gren,html.hafif .isik,html.hafif .gren{visibility:hidden}
+html.hafif .masa-ic{will-change:auto;transform:none!important}
 
 /* Gren: ekranın tamamında tek küçük karo (gorsel/gren.png); kitabın ve masanın üstünde, menünün altında. */
 .gren{position:fixed;inset:0;z-index:4;pointer-events:none;background:url(gorsel/gren.png);background-size:256px 256px;

@@ -27,8 +27,11 @@ function sayfaAgi(konum, {u, v}) {
 
 export function acikSahnesi(tuval, {sahne: sahne0, acik: acik0, murekkep}) {
   let sahne = sahne0, acik = acik0;
-  const cizer = new THREE.WebGLRenderer({canvas: tuval, antialias: true, alpha: true});
-  cizer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  // Kenar yumuşatma (MSAA) kapalı: yazı dokudan gelir, yalnız yaprak kenarı etkilenir; zayıf ekran kartında büyük tasarruf.
+  const cizer = new THREE.WebGLRenderer({canvas: tuval, antialias: false, alpha: true});
+  let kalite = 1, sonYer = null;
+  const oran = (en, boy) => Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(4.2e6 / (en * boy))) * kalite;
+  cizer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   cizer.setClearColor(0x000000, 0);
   const dunya = new THREE.Scene();
   const kamera = new THREE.PerspectiveCamera(1, 1, 0.2, 10);
@@ -48,7 +51,7 @@ export function acikSahnesi(tuval, {sahne: sahne0, acik: acik0, murekkep}) {
   const dokular = murekkep.map(tuvalResmi => {
     const d = tut(new THREE.CanvasTexture(tuvalResmi));
     d.colorSpace = THREE.SRGBColorSpace;
-    d.anisotropy = enFazlaAniso;
+    d.anisotropy = Math.min(enFazlaAniso, 4);
     return d;
   });
   const dokuDe = i => dokular[i] ?? null; // null/undefined/aralık dışı: o sayfa boş (düz beyaz düzlem çizilmez)
@@ -154,7 +157,8 @@ export function acikSahnesi(tuval, {sahne: sahne0, acik: acik0, murekkep}) {
   return {
     // Masa görünümü değişti (pencere, yaklaşma): kamera aynı kırpmayı kullanır.
     yerlestir(yer, en, boy) {
-      cizer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4.5e6 / (en * boy)))); // çok büyük ekranda piksel sayısı sınırlı
+      sonYer = [yer, en, boy];
+      cizer.setPixelRatio(oran(en, boy)); // çok büyük ekranda ve yavaş cihazda piksel sayısı sınırlı
       cizer.setSize(en, boy, false);
       kamera.setViewOffset(yer.tamEn, yer.tamBoy, yer.x, yer.y, en, boy);
       kamera.updateProjectionMatrix();
@@ -169,6 +173,8 @@ export function acikSahnesi(tuval, {sahne: sahne0, acik: acik0, murekkep}) {
       isit();
       guncelle(); ciz();
     },
+    // Yavaş cihaz: çizim çözünürlüğü oranla küçülür (yazı biraz yumuşar, akıcılık artar).
+    kalite(k) { kalite = k; if (sonYer) this.yerlestir(...sonYer); },
     boyutla(g, y, tekSayfa) { tek = tekSayfa; guncelle(); },
     // Geçişte masa-ana.js: 0 yazı katmanı görünmez, 1 tam görünür.
     perde(a) { tuval.style.opacity = String(a); },

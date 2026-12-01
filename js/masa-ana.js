@@ -31,16 +31,25 @@ let t = 0, tHedef = 0;
 // Fare ışığı ve kamera sürüklenmesi: imleç hareket edince ışık onu izler, bakış açısı (kırpma) birkaç piksel kayar.
 // hx, hy: hedef (-1..1); x, y: yumuşatılmış şimdiki değer. "Hareketi azalt" açıksa ışık ve kamera kımıldamaz.
 const par = {x: 0, y: 0, hx: 0, hy: 0, ix: 0.32, iy: 0.22, ihx: 0.32, ihy: 0.22};
-const PAR_ZOOM = 1.075, PAR_PX = 64;    // sürüklenme payı için yakınlık; kapalıyken en çok 64 px kayma
+const PAR_ZOOM = 1.075, PAR_PX = 64;    // kapalıyken yakınlık ve en çok kayma (px); açıkken ikisi de azalır
+const masaIc = document.getElementById('masa-ic');
+const gecis = {tx: 0, ty: 0, s: 1};     // iç kabın şimdiki dönüşümü (tıklama isabeti için)
 const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isikAna = document.getElementById('isik-ana'), isikParilti = document.getElementById('isik-parilti');
+if (!azHareket) masaIc.style.transform = `scale(${PAR_ZOOM})`; // paralaks payı için baştan hafif yakın; ilk harekette sıçrama olmasın
 function paralaksAdim(gecen) {
   if (azHareket) return false;
+  const e = yumusat(t), pay = PAR_PX * (1 - 0.7 * e), olcek = PAR_ZOOM - (PAR_ZOOM - 1.02) * e;
   const k = 1 - Math.exp(-Math.max(gecen, 0) / 240);
   par.x += (par.hx - par.x) * k; par.y += (par.hy - par.y) * k;
   par.ix += (par.ihx - par.ix) * k; par.iy += (par.ihy - par.iy) * k;
   const konum = `translate3d(${(par.ix * innerWidth).toFixed(1)}px,${(par.iy * innerHeight).toFixed(1)}px,0)`;
   if (isikAna) isikAna.style.transform = isikParilti.style.transform = konum;
+  // Bakış açısı: bütün masa katmanları birlikte kayar ve hafif büyür (yalnız dönüşüm: düzen/boyama yok).
+  // Kayma, büyümenin sağladığı payı (kenarlarda boşluk görünmesin) aşmaz.
+  const pay_x = Math.min(pay, innerWidth * (olcek - 1) * 0.46), pay_y = Math.min(pay * 0.7, innerHeight * (olcek - 1) * 0.46);
+  gecis.tx = -par.x * pay_x; gecis.ty = -par.y * pay_y; gecis.s = olcek;
+  masaIc.style.transform = `translate3d(${gecis.tx.toFixed(1)}px,${gecis.ty.toFixed(1)}px,0) scale(${olcek.toFixed(4)})`;
   return Math.abs(par.hx - par.x) > 1e-3 || Math.abs(par.hy - par.y) > 1e-3 || Math.abs(par.ihx - par.ix) > 1e-3 || Math.abs(par.ihy - par.iy) > 1e-3;
 }
 
@@ -51,14 +60,7 @@ function gorunumHesapla() {
   const tek = tekSayfaMi(innerWidth, innerHeight); // okuyucuyla (ana.js) aynı ölçüt: tek sayfada sağ yarı görünür
   const acik = acikGorunum(acikVeri, innerWidth, innerHeight, tek, {sol: panelPayi(innerWidth, tek), ...ustAltPay()});
   if (t >= 1 && ortak.buyut.acik) return buyutulmus(acik, tek);
-  return paralaks(araGorunum(kapali, acik, yumusat(t)));
-}
-
-// Bakış açısı imleçle birkaç piksel kayar (okurken daha az: yazı sabit kalsın).
-function paralaks(g) {
-  const taban = Math.max(innerWidth / veri.resim.en, innerHeight / veri.resim.boy);
-  const buyutme = g.buyutme * PAR_ZOOM, olcek = taban * buyutme, pay = PAR_PX * (1 - 0.65 * yumusat(t));
-  return {odak: [g.odak[0] + (par.x * pay) / olcek, g.odak[1] + (par.y * pay * 0.7) / olcek], buyutme};
+  return araGorunum(kapali, acik, yumusat(t));
 }
 
 // "Büyüt": açık görünümün BUYUT katı; kullanıcının kaydırması kitabın kutusunda sınırlanır ve geri yazılır.
@@ -254,14 +256,14 @@ function dongu(zaman) {
   const gecen = onceki === null ? 16 : Math.min(zaman - onceki, 50);
   onceki = zaman;
   const adim = yaklas(durus, hedef, gecen);
+  const durusDegisti = Object.keys(DINLENME).some(k => Math.abs(adim.durus[k] - durus[k]) > 1e-5);
   durus = adim.durus;
   const dt = gecen / GECIS_MS;
   const eskiT = t;
   t = tHedef > t ? Math.min(tHedef, t + dt) : Math.max(tHedef, t - dt);
   const kayiyor = paralaksAdim(gecen);
   if (t !== eskiT) { katmanlar(); yerlestir(); }
-  else if (kayiyor) yerlestir();
-  else uygula();
+  else if (durusDegisti) uygula();   // yalnız eğim/parlama değiştiyse canlı kitap yeniden çizilir (paralaks yalnız CSS dönüşümüdür)
   if (adim.bitti && t === tHedef && !kayiyor) { kare = onceki = null; karsilastirma?.olc(); }
   else kare = requestAnimationFrame(dongu);
 }
@@ -346,7 +348,9 @@ const birak = () => yonel(null);
 // Masadaki kitaba dokunmak "Kitabı aç" ile aynıdır (3D yoksa yazı görünümünü açar).
 function kitapUstunde(e) {
   if (!veri || !sonYer || kitapAcik() || e.target.closest?.('button, a, input, dialog, .ust')) return false;
-  return cokgendeMi([e.clientX, e.clientY], veri.koseler.map(k => ekranda(k.piksel, sonYer)));
+  const cx = innerWidth / 2, cy = innerHeight / 2; // iç kabın dönüşümü (kayma + büyüme) geri alınır
+  const p = [cx + (e.clientX - cx - gecis.tx) / gecis.s, cy + (e.clientY - cy - gecis.ty) / gecis.s];
+  return cokgendeMi(p, veri.koseler.map(k => ekranda(k.piksel, sonYer)));
 }
 let basma = null;
 addEventListener('pointerdown', e => { basma = kitapUstunde(e) ? [e.clientX, e.clientY] : null; });
@@ -370,7 +374,9 @@ window.__masa = {
   hazir: () => masa !== null && !arka.hidden,
   durumAyarla(d) { durus = hedef = d; masa?.durus(d); masa?.ciz(); },
   // Denetim için: geçişi x (0..1) noktasında dondurur.
-  gecisAyarla(x) { t = tHedef = x; katmanlar(); yerlestir(); }
+  gecisAyarla(x) { t = tHedef = x; katmanlar(); yerlestir(); },
+  // Denetim için: imleç (-1..1) hedefini verip paralaksı tam oturtur, dönüşümü döndürür.
+  paralaksDene(x, y) { yonel({x, y}); paralaksAdim(100000); return masaIc.style.transform; }
 };
 
 kur();

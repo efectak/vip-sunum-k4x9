@@ -2,6 +2,8 @@
 [hidden]{display:none!important}
 body{background:#b99478;overflow:hidden}
 .masa{position:fixed;inset:0;overflow:hidden;touch-action:none;z-index:0}
+/* Katmanların hepsi tek bir iç kapta: fare paralaksı bu kabın CSS dönüşümüyle yapılır (GPU; düzen veya yeniden çizim yok). */
+.masa-ic{position:absolute;inset:0;will-change:transform;transform-origin:50% 50%}
 .masa img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none}
 .masa img.serbest{left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
 .masa canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}

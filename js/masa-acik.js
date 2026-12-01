@@ -137,9 +137,24 @@ export function acikSahnesi(tuval, {sahne: sahne0, acik: acik0, murekkep}) {
   }
 
   const ciz = () => cizer.render(dunya, kamera);
+
+  // İlk sayfa çevirmede gölgelendirici derlemesi ve doku yükleme takılma yapmasın: yaprak bir kez görünmez bir kareye çizilir.
+  function isit() {
+    if (!dokular.length) return;
+    for (const m of [kagitOn, kagitArka]) m.needsUpdate = true;
+    mapAyarla(murekkepOn, dokular[0]); mapAyarla(murekkepArka, aynali[0]);
+    for (const ag of [sol, sag]) mapAyarla(ag.material, dokular[0]);
+    yaprakBic(0.4);
+    yaprakGrubu.visible = sol.visible = sag.visible = true;
+    ciz();
+    yaprakGrubu.visible = false;
+    guncelle();
+  }
+  isit();
   return {
     // Masa görünümü değişti (pencere, yaklaşma): kamera aynı kırpmayı kullanır.
     yerlestir(yer, en, boy) {
+      cizer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4.5e6 / (en * boy)))); // çok büyük ekranda piksel sayısı sınırlı
       cizer.setSize(en, boy, false);
       kamera.setViewOffset(yer.tamEn, yer.tamBoy, yer.x, yer.y, en, boy);
       kamera.updateProjectionMatrix();
@@ -151,6 +166,7 @@ export function acikSahnesi(tuval, {sahne: sahne0, acik: acik0, murekkep}) {
       sayfaAtilir(sol); sayfaAtilir(sag);
       sol = sayfa(acik.sol.konum); sag = sayfa(acik.sag.konum);
       cerceveKur();
+      isit();
       guncelle(); ciz();
     },
     boyutla(g, y, tekSayfa) { tek = tekSayfa; guncelle(); },

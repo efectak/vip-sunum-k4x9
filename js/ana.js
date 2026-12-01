@@ -13,6 +13,11 @@ const kitap = KITAPLAR.lise;
 // Masa sayfasında (masa.html) kitap masada açılır; açılıp kapanma masaya (masa-ana.js) bu olayla bildirilir.
 const masaSayfasi = document.body.classList.contains('masa-sayfa');
 function bildir(acikMi, aninda = false) {
+  // Masada açılış/kapanışta yazı kitapla birlikte hareket etsin (hayalet geçiş olmasın): sayfaların yazısı masaya verilir.
+  if (masaSayfasi && murekkep) {
+    const {sol, sag} = gorunum(acikMi ? 0 : hedefGorunum(), n, cev.durum.tek);
+    ortak.sayfaYazisi?.(sag === null ? null : murekkep[sag], sol === null ? null : murekkep[sol]);
+  }
   dispatchEvent(new CustomEvent('kitap', {detail: {acik: acikMi, aninda}}));
 }
 const n = kitap.sayfalar.length;
@@ -27,7 +32,7 @@ $('ara').href = `tel:${kitap.telefon}`;
 $('ara').textContent = kitap.telefonYazi;
 
 const cev = cevirici({n, tek: tekSayfaMi(innerWidth, innerHeight)});
-let sahne = null;
+let sahne = null, murekkep = null; // murekkep: masada sayfaların şeffaf yazı tuvalleri
 let acik = false;
 let buyuk = false, kayma = {x: 0, y: 0};
 let kare = null, onceki = null; // çevirme döngüsü
@@ -272,9 +277,10 @@ async function basla() {
         // Masada açık kitap: masa tarafı hazır olunca yazı katmanı masanın kamerasına kurulur.
         if (!(await ortak.hazir)) throw new Error('masa sahnesi hazır değil');
         const {acikSahnesi} = await import('./masa-acik.js');
+        murekkep = kitap.sayfalar.map((s, i) => sayfaTuvali(s, i + 1, kitap.taslak, {seffaf: true}));
         sahne = acikSahnesi(tuval, {
           sahne: ortak.veri, acik: ortak.acik,
-          murekkep: kitap.sayfalar.map((s, i) => sayfaTuvali(s, i + 1, kitap.taslak, {seffaf: true}))
+          murekkep
         });
         ortak.sahne = sahne;
         ortak.abone.push((y, e, b) => { sahne?.yerlestir(y, e, b); sahne?.ciz(); });

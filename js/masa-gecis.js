@@ -14,6 +14,13 @@ const cikar = (a, b) => a.map((v, i) => v - b[i]);
 
 const yawFarki = a => ((a.donus1 - a.donus0) * Math.PI) / 180;
 
+// Tam açık duruştaki bir dünya noktasının (three), kapalı kitabın merkezine göre yerel koordinatı: kitap açılınca
+// o noktaya gelen kapalı-kitap noktası. Açık sayfadaki yazıyı açılış sırasında kitapla birlikte taşımak için.
+export function acikTenKapaliya(sahne, nokta) {
+  const a = sahne.acilis;
+  return donY(cikar(nokta, a.hedefMerkez), -yawFarki(a));
+}
+
 // Kapalı kitabın kendi sırt ekseni (kitap merkezine göre, yerel): tam açılışta bu eksen açık kitabın sırtına gelir.
 export function menteseKapali(sahne) {
   const {sirt, eksen, hedefMerkez} = sahne.acilis, geri = -yawFarki(sahne.acilis);

@@ -37,7 +37,15 @@ html.gomulu .masa-sayfa .ust{visibility:hidden}
 /* Alttaki düğmeler (Kitabı aç, Yazı olarak oku, Başvur, telefon) görünmez; kitaba dokunmak açar.
    Klavyeyle odaklanınca görünür (erişilebilirlik). */
 .masa-sayfa .alt{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;opacity:0;pointer-events:none}
-.masa-sayfa .alt:focus-within{opacity:1;pointer-events:auto}
+.masa-sayfa .alt:has(:focus-visible){opacity:1;pointer-events:auto}
+body.acik.masa-sayfa .alt{display:none}   /* okurken araç çubuğu yeter; düğmeler Kapat'ın üstüne binmesin */
+
+/* Fare ışığı: pencereden gelen sıcak ışık imleci izler; imlecin çevresi aydınlık, uzağı biraz loş kalır.
+   Konumu masa-ana.js verir (--mx, --my). */
+.isik{position:fixed;inset:0;z-index:3;pointer-events:none;mix-blend-mode:multiply;opacity:.6;
+  background:radial-gradient(64vmax circle at var(--mx,32%) var(--my,22%),#fff 0%,#fff 22%,#7a7488 100%)}
+.isik::after{content:"";position:absolute;inset:0;mix-blend-mode:screen;opacity:1.6;
+  background:radial-gradient(30vmax circle at var(--mx,32%) var(--my,22%),rgba(255,214,150,.30),rgba(255,214,150,0) 72%)}
 
 /* Gren: ekranın tamamında tek küçük karo (gorsel/gren.png); kitabın ve masanın üstünde, menünün altında. */
 .gren{position:fixed;inset:0;z-index:4;pointer-events:none;background:url(gorsel/gren.png);background-size:256px 256px;

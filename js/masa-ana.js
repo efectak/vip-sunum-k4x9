@@ -24,9 +24,25 @@ const kitapAcik = () => document.body.classList.contains('acik');
 const gomulu = parent !== window && new URLSearchParams(location.search).has('gomulu');
 
 // Açılış geçişi: t 0 = kapalı, 1 = açık. Okuyucu (ana.js) 'kitap' olayıyla yönlendirir.
-const GECIS_MS = 750, CAPRAZ = 0.84; // kapak devrilirken açık resim ve yazı katmanı bu noktadan sonra belirir
+const GECIS_MS = 950, CAPRAZ = 0.965; // açık resim ve yazı katmanı yalnız kitap yerine tam oturunca (son %3) çapraz belirir: önce çift yazı (hayalet) olmasın
 const yumusat = p => { const x = Math.min(Math.max(p, 0), 1); return x * x * (3 - 2 * x); };
 let t = 0, tHedef = 0;
+
+// Fare ışığı ve kamera sürüklenmesi: imleç hareket edince ışık onu izler, bakış açısı (kırpma) birkaç piksel kayar.
+// hx, hy: hedef (-1..1); x, y: yumuşatılmış şimdiki değer. "Hareketi azalt" açıksa ışık ve kamera kımıldamaz.
+const par = {x: 0, y: 0, hx: 0, hy: 0, ix: 0.32, iy: 0.22, ihx: 0.32, ihy: 0.22};
+const PAR_ZOOM = 1.04, PAR_PX = 26;     // sürüklenme payı için hafif yakınlık; kapalıyken en çok 26 px kayma
+const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isikEl = document.getElementById('isik');
+function paralaksAdim(gecen) {
+  if (azHareket) return false;
+  const k = 1 - Math.exp(-Math.max(gecen, 0) / 240);
+  par.x += (par.hx - par.x) * k; par.y += (par.hy - par.y) * k;
+  par.ix += (par.ihx - par.ix) * k; par.iy += (par.ihy - par.iy) * k;
+  isikEl?.style.setProperty('--mx', `${(par.ix * 100).toFixed(2)}%`);
+  isikEl?.style.setProperty('--my', `${(par.iy * 100).toFixed(2)}%`);
+  return Math.abs(par.hx - par.x) > 1e-3 || Math.abs(par.hy - par.y) > 1e-3 || Math.abs(par.ihx - par.ix) > 1e-3 || Math.abs(par.ihy - par.iy) > 1e-3;
+}
 
 // Kapalıyken kitap odakta; açıkken iki sayfa (telefonda tek sayfa) ekranı %90 doldurur; arası yumuşak geçiş.
 function gorunumHesapla() {
@@ -35,7 +51,14 @@ function gorunumHesapla() {
   const tek = tekSayfaMi(innerWidth, innerHeight); // okuyucuyla (ana.js) aynı ölçüt: tek sayfada sağ yarı görünür
   const acik = acikGorunum(acikVeri, innerWidth, innerHeight, tek, {sol: panelPayi(innerWidth, tek), ...ustAltPay()});
   if (t >= 1 && ortak.buyut.acik) return buyutulmus(acik, tek);
-  return araGorunum(kapali, acik, yumusat(t));
+  return paralaks(araGorunum(kapali, acik, yumusat(t)));
+}
+
+// Bakış açısı imleçle birkaç piksel kayar (okurken daha az: yazı sabit kalsın).
+function paralaks(g) {
+  const taban = Math.max(innerWidth / veri.resim.en, innerHeight / veri.resim.boy);
+  const buyutme = g.buyutme * PAR_ZOOM, olcek = taban * buyutme, pay = PAR_PX * (1 - 0.65 * yumusat(t));
+  return {odak: [g.odak[0] + (par.x * pay) / olcek, g.odak[1] + (par.y * pay * 0.7) / olcek], buyutme};
 }
 
 // "Büyüt": açık görünümün BUYUT katı; kullanıcının kaydırması kitabın kutusunda sınırlanır ve geri yazılır.
@@ -124,6 +147,9 @@ function katmanlar() {
 }
 
 ortak.yenile = () => { if (veri) yerlestir(); };
+// Okuyucu, açılış/kapanıştan hemen önce hangi sayfaların yazısının kitapla birlikte durması gerektiğini bildirir.
+let sayfaYazilari = null;
+ortak.sayfaYazisi = (sag, sol) => { sayfaYazilari = [sag, sol]; masa?.sayfaYazisi(sag, sol); };
 
 // Canlı sahneyi kaldırır; ekranda hazır resim kalır.
 function yalnizResim() {
@@ -193,7 +219,8 @@ async function kur() {
       yalnizResim();
       dispatchEvent(new Event('masa-kayip')); // okuyucu (ana.js) yazı görünümüne geçer; masasız açık kitap olmaz
     });
-    masa = masaSahnesi(tuval, {sahne, kitap, doku, yaldiz});
+    masa = masaSahnesi(tuval, {sahne, kitap, doku, yaldiz, acik: acikSozu});
+    if (sayfaYazilari) masa.sayfaYazisi(...sayfaYazilari);
     arka.src = bos.src;
     await arka.decode();
     if (benim !== sira) return;
@@ -231,9 +258,11 @@ function dongu(zaman) {
   const dt = gecen / GECIS_MS;
   const eskiT = t;
   t = tHedef > t ? Math.min(tHedef, t + dt) : Math.max(tHedef, t - dt);
+  const kayiyor = paralaksAdim(gecen);
   if (t !== eskiT) { katmanlar(); yerlestir(); }
+  else if (kayiyor) yerlestir();
   else uygula();
-  if (adim.bitti && t === tHedef) { kare = onceki = null; karsilastirma?.olc(); }
+  if (adim.bitti && t === tHedef && !kayiyor) { kare = onceki = null; karsilastirma?.olc(); }
   else kare = requestAnimationFrame(dongu);
 }
 
@@ -304,6 +333,8 @@ function karsilastirmaKur() {
 }
 function yonel(isaretci) {
   hedef = hedefDurus(kitapAcik() ? null : isaretci);
+  par.hx = isaretci?.x ?? 0; par.hy = isaretci?.y ?? 0;
+  par.ihx = isaretci ? (isaretci.x + 1) / 2 : 0.32; par.ihy = isaretci ? (isaretci.y + 1) / 2 : 0.22;
   if (masa && kare === null) kare = requestAnimationFrame(dongu);
 }
 

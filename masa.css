@@ -18,14 +18,14 @@ body{background:#b99478;overflow:hidden}
 .masa canvas#yazi-tuval.buyuk{cursor:grab}
 /* Okuyucu paneli: solda, yalnız geniş ekranda ve kitap açıkken. */
 .panel{position:fixed;z-index:5;left:24px;top:50%;transform:translateY(-50%);width:240px;padding:22px 20px;border-radius:20px;
-  background:rgba(255,255,255,.9);backdrop-filter:blur(8px);box-shadow:0 14px 40px rgba(10,28,69,.22);pointer-events:none}
+  background:rgba(255,255,255,.95);box-shadow:0 14px 40px rgba(10,28,69,.22);pointer-events:none}
 .panel-ust{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mavi)}
 .panel h2{margin:8px 0 10px;font-size:26px;line-height:1.12;letter-spacing:-.02em;color:var(--lacivert)}
 .panel p{font-weight:500;font-size:15px;line-height:1.45}
 .panel .taslak{margin-top:10px;font-size:13px}
 @media (max-width:1099px){.panel{display:none}}
 /* Araç çubuğu: ince, yarı saydam, kitabın altında yüzer. */
-.masa-sayfa .arac{padding:6px;border-radius:999px;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);
+.masa-sayfa .arac{padding:6px;border-radius:999px;background:rgba(255,255,255,.95);
   box-shadow:0 8px 28px rgba(10,28,69,.2);align-self:center}
 .masa-sayfa .arac button{border-color:transparent;background:transparent}
 .masa-sayfa .arac button:hover:not(:disabled){background:rgba(31,94,255,.1)}
@@ -41,15 +41,16 @@ html.gomulu .masa-sayfa .ust{visibility:hidden}
 body.acik.masa-sayfa .alt{display:none}   /* okurken araç çubuğu yeter; düğmeler Kapat'ın üstüne binmesin */
 
 /* Fare ışığı: pencereden gelen sıcak ışık imleci izler; imlecin çevresi aydınlık, uzağı biraz loş kalır.
-   Konumu masa-ana.js verir (--mx, --my). */
-.isik{position:fixed;inset:0;z-index:3;pointer-events:none;mix-blend-mode:multiply;opacity:.6;
-  background:radial-gradient(64vmax circle at var(--mx,32%) var(--my,22%),#fff 0%,#fff 22%,#7a7488 100%)}
-.isik::after{content:"";position:absolute;inset:0;mix-blend-mode:screen;opacity:1.6;
-  background:radial-gradient(30vmax circle at var(--mx,32%) var(--my,22%),rgba(255,214,150,.30),rgba(255,214,150,0) 72%)}
+   Karıştırma kipi ve her karede yeniden boyama YOK: büyük, hazır gradyan katmanlar yalnızca kaydırılır (GPU), animasyon takılmaz. */
+.isik{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.isik-ana{position:absolute;left:0;top:0;width:320vmax;height:320vmax;margin:-160vmax 0 0 -160vmax;will-change:transform;
+  background:radial-gradient(closest-side,rgba(14,10,20,0) 0%,rgba(14,10,20,0) 16%,rgba(14,10,20,.2) 56%,rgba(14,10,20,.2) 100%)}
+.isik-parilti{position:absolute;left:0;top:0;width:96vmax;height:96vmax;margin:-48vmax 0 0 -48vmax;will-change:transform;
+  background:radial-gradient(closest-side,rgba(255,206,140,.22),rgba(255,206,140,0))}
 
 /* Gren: ekranın tamamında tek küçük karo (gorsel/gren.png); kitabın ve masanın üstünde, menünün altında. */
 .gren{position:fixed;inset:0;z-index:4;pointer-events:none;background:url(gorsel/gren.png);background-size:256px 256px;
-  mix-blend-mode:overlay;opacity:.09}
+  opacity:.2}
 
 /* ?karsilastir */
 .masa img.ustte{z-index:2;pointer-events:none}

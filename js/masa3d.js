@@ -52,14 +52,14 @@ export function masaSahnesi(tuval, {sahne, kitap, doku, yaldiz, acik}) {
   for (const m of [kapakAgi, kapakIci]) { m.position.copy(menteseNokta).negate(); kapakGrubu.add(m); }
   kitapGrubu.add(kapakGrubu);
   // Kapak kalkınca sayfa bloğunun üstü görünür: kapakla aynı ayak izinde, krem kâğıt (yalnız açılış sırasında).
-  const sayfaUstu = new THREE.Mesh(onGeo, tut(new THREE.MeshBasicMaterial({color: 0xe6dcc4, clippingPlanes: [masaDuzlemi]})));
+  const sayfaUstu = new THREE.Mesh(onGeo, tut(new THREE.MeshBasicMaterial({color: 0xe1d4c3, clippingPlanes: [masaDuzlemi]})));
   sayfaUstu.position.y = -0.0030; // sayfa bloğunun (kapağın 3,8 mm altı) hemen üstü; blok üstünün pişmiş dokusu karanlık
   sayfaUstu.visible = false;
   kitapGrubu.add(sayfaUstu);
 
   // Sayfa yazısı açılış ve kapanışta kitapla birlikte durur (hayalet geçiş olmasın): sağ sayfanın yazısı bloğun üstünde,
   // sol sayfanın yazısı kapağın iç yüzünde. Ayak izi, açık duruştaki sağ sayfanın kapalı kitaba çevrilmiş köşeleridir.
-  const KAGIT_RENGI = '#e6dcc4', BLOK_Y = 0.0397 - merkez.y;
+  const KAGIT_RENGI = '#e1d4c3', BLOK_Y = 0.0397 - merkez.y;
   const izg = acik.izgara;
   // Sayfa yüzeyinin yazı bölgesindeki ortalama yüksekliği (masadan, metre): yazı açılışın sonunda tam bu yüksekliğe oturur.
   const yazıYuksekligi = konum => {

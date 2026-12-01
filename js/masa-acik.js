@@ -6,7 +6,7 @@ import * as THREE from '../lib/three.module.min.js';
 import {yaprakEgrisi, yaprakNoktalari, solGorunurluk} from './egri.js';
 import {ortak} from './masa-ortak.js';
 
-const DILIM = 40, KAGIT_RENGI = 0xefe6d2;
+const DILIM = 40, KAGIT_RENGI = 0xe1d4c3; // açık kitap resmindeki sayfa ortasının ortalama rengi (225,212,195)
 
 // acik.izgara: (u+1)(v+1) köşe; sütun = dokunun soldan sağa okunuşu, satır = alttan üste.
 function sayfaAgi(konum, {u, v}) {
@@ -124,12 +124,13 @@ export function acikSahnesi(tuval, {sahne: sahne0, acik: acik0, murekkep}) {
     yer.needsUpdate = true; boya.needsUpdate = true;
   }
 
+  // Doku değişimi her karede çalışır (sayfa çevirme); gölgelendirici yalnızca doku var/yok değişince yeniden derlenir.
+  const mapAyarla = (m, d) => { if ((m.map === null || m.map === undefined) !== (d === null)) m.needsUpdate = true; m.map = d; };
   let tek = false, gorunur = false, yazi = {sol: null, sag: null};
   function guncelle() {
     for (const [ag, i] of [[sol, yazi.sol], [sag, yazi.sag]]) {
       const d = dokuDe(i);
-      ag.material.map = d;
-      ag.material.needsUpdate = true;
+      mapAyarla(ag.material, d);
       ag.visible = gorunur && d !== null;
     }
     if (tek) sol.visible = false; // telefonda tek sayfa: sol sayfa ekran dışında kalır
@@ -164,9 +165,8 @@ export function acikSahnesi(tuval, {sahne: sahne0, acik: acik0, murekkep}) {
     yaprak(yuzler, t) {
       yazi = {sol: yuzler.altSol, sag: yuzler.altSag};
       guncelle();
-      murekkepOn.map = dokuDe(yuzler.onYuz);
-      murekkepArka.map = aynali[yuzler.arkaYuz] ?? null;
-      murekkepOn.needsUpdate = murekkepArka.needsUpdate = true;
+      mapAyarla(murekkepOn, dokuDe(yuzler.onYuz));
+      mapAyarla(murekkepArka, aynali[yuzler.arkaYuz] ?? null);
       yaprakBic(t);
       const gorunurluk = tek ? solGorunurluk(t) : 1;
       kagitOn.opacity = kagitArka.opacity = murekkepOn.opacity = murekkepArka.opacity = gorunurluk;

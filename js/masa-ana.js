@@ -31,16 +31,16 @@ let t = 0, tHedef = 0;
 // Fare ışığı ve kamera sürüklenmesi: imleç hareket edince ışık onu izler, bakış açısı (kırpma) birkaç piksel kayar.
 // hx, hy: hedef (-1..1); x, y: yumuşatılmış şimdiki değer. "Hareketi azalt" açıksa ışık ve kamera kımıldamaz.
 const par = {x: 0, y: 0, hx: 0, hy: 0, ix: 0.32, iy: 0.22, ihx: 0.32, ihy: 0.22};
-const PAR_ZOOM = 1.04, PAR_PX = 26;     // sürüklenme payı için hafif yakınlık; kapalıyken en çok 26 px kayma
+const PAR_ZOOM = 1.075, PAR_PX = 64;    // sürüklenme payı için yakınlık; kapalıyken en çok 64 px kayma
 const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const isikEl = document.getElementById('isik');
+const isikAna = document.getElementById('isik-ana'), isikParilti = document.getElementById('isik-parilti');
 function paralaksAdim(gecen) {
   if (azHareket) return false;
   const k = 1 - Math.exp(-Math.max(gecen, 0) / 240);
   par.x += (par.hx - par.x) * k; par.y += (par.hy - par.y) * k;
   par.ix += (par.ihx - par.ix) * k; par.iy += (par.ihy - par.iy) * k;
-  isikEl?.style.setProperty('--mx', `${(par.ix * 100).toFixed(2)}%`);
-  isikEl?.style.setProperty('--my', `${(par.iy * 100).toFixed(2)}%`);
+  const konum = `translate3d(${(par.ix * innerWidth).toFixed(1)}px,${(par.iy * innerHeight).toFixed(1)}px,0)`;
+  if (isikAna) isikAna.style.transform = isikParilti.style.transform = konum;
   return Math.abs(par.hx - par.x) > 1e-3 || Math.abs(par.hy - par.y) > 1e-3 || Math.abs(par.ihx - par.ix) > 1e-3 || Math.abs(par.ihy - par.iy) > 1e-3;
 }
 

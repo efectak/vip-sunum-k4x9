@@ -48,9 +48,10 @@ body.acik.masa-sayfa .alt{display:none}   /* okurken araç çubuğu yeter; düğ
   background:radial-gradient(ellipse at 50% 46%,rgba(14,10,20,0) 55%,rgba(14,10,20,.22) 100%)}
 .isik-parilti{position:absolute;left:0;top:0;width:70vmax;height:70vmax;margin:-35vmax 0 0 -35vmax;will-change:transform;
   background:radial-gradient(closest-side,rgba(255,206,140,.22),rgba(255,206,140,0))}
-/* Sayfa çevrilirken tam ekran bindirmeler (ışık, gren) geçici gizlenir; zayıf ekran kartında her kare üst üste binen katmanlar yavaşlatır.
-   Yavaş çıkarsa site kendiliğinden "hafif kip"e geçer (js/ana.js): bindirmeler ve paralaks kapanır. */
-.cevriliyor .isik,.cevriliyor .gren,html.hafif .isik,html.hafif .gren{visibility:hidden}
+/* Canlı 3D çevirmede ışık bindirmesi geçici gizlenir; zayıf ekran kartında her kare üst üste binen katmanlar yavaşlatır.
+   Yavaş çıkarsa site kendiliğinden "hafif kip"e geçer (js/ana.js): ışık ve paralaks kapanır.
+   Gren hiçbir durumda gizlenmez: kaybolması görüntüde bir anda değişiklik olarak görünür (tek, durağan, ucuz katman). */
+.cevriliyor .isik,html.hafif .isik{visibility:hidden}
 html.hafif .masa-ic{will-change:auto;transform:none!important}
 
 /* Gren: ekranın tamamında tek küçük karo (gorsel/gren.png); kitabın ve masanın üstünde, menünün altında. */
@@ -79,4 +80,5 @@ html.hafif .masa-ic{will-change:auto;transform:none!important}
 @media (prefers-reduced-motion:reduce){.giris-perde{transition:none}}
 
 /* Sayfa çevirme klipleri (js/masa-klip.js): masa resminin üstüne bölge olarak oturur. */
+.donus-durak{position:absolute;max-width:none;opacity:0;pointer-events:none}
 .donus-klip{position:absolute;max-width:none;opacity:0;transition:opacity .09s linear;pointer-events:none;background:transparent}

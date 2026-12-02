@@ -7,6 +7,7 @@ import {yaziHtml} from './yazi.js';
 import {ucBoyutVarMi} from './destek.js';
 import {olcumOzet} from './olcum.js';
 import {ortak} from './masa-ortak.js';
+import {yaziResimden} from './klip-secim.js';
 // three.js'i taşıyan kitap3d.js yalnız 3D destekleniyorsa yüklenir.
 
 const kitap = KITAPLAR.lise;
@@ -80,14 +81,23 @@ function aracYaz() {
 let klipOynuyor = false;
 function goster() {
   const d = cev.durum;
-  if (d.cevirme && klipOynuyor) { aracYaz(); return; }   // klip oynarken canlı 3D çizilmez
+  if (d.cevirme && klipOynuyor) { yaziKaynagi(); aracYaz(); return; }   // klip oynarken canlı 3D çizilmez
   if (d.cevirme) sahne.yaprak(d.cevirme, d.cevirme.yaprakT);
-  else {
-    sahne.goster(gorunum(d.gorunum, n, d.tek));
-    klipler?.hazirla(d.gorunum, gorunumSayisi(n, d.tek));
-  }
+  else sahne.goster(gorunum(d.gorunum, n, d.tek));
+  yaziKaynagi();
   sahne.ciz();
   aracYaz();
+}
+
+// Sayfa yazısı: dururken ve klip oynarken Blender karesinden, klip yoksa veya büyütülünce canlı motordan (js/klip-secim.js).
+function yaziKaynagi() {
+  if (!sahne?.resimden) return;
+  const d = cev.durum;
+  const resimden = yaziResimden({durakHazir: !!klipler?.durakHazir(d.gorunum), buyuk, cevirme: !!d.cevirme, klipOynuyor});
+  // Klip oynarken altta yola çıkılan sayfanın durağı kalır; varılınca yeni durak gelir.
+  if (!resimden) klipler?.durak(null);
+  else if (!d.cevirme) klipler.durak(d.gorunum);
+  sahne.resimden(resimden);
 }
 
 function donguDurdur() {
@@ -98,7 +108,7 @@ function donguDurdur() {
   document.body.classList.remove('cevriliyor');
 }
 
-// Otomatik hafif kip: sayfa çevirme ortalama 26 ms'den (≈38 kare/sn) yavaşsa ışık/gren/paralaks kapanır ve çözünürlük düşer.
+// Otomatik hafif kip: sayfa çevirme ortalama 26 ms'den (≈38 kare/sn) yavaşsa ışık/paralaks kapanır ve çözünürlük düşer.
 let turToplam = 0, turKare = 0;
 function hafifKip() {
   document.documentElement.classList.add('hafif');
@@ -142,6 +152,7 @@ function buyutAyarla(yeni) {
   $('buyut').setAttribute('aria-pressed', String(yeni));
   $('buyut').textContent = yeni ? 'Küçült' : 'Büyüt';
   tuval.classList.toggle('buyuk', yeni);
+  yaziKaynagi();
   sahne.ciz();
 }
 
@@ -155,7 +166,7 @@ function cevir(yon) {
   if (c && klipler?.hazirMi(Math.min(c.hedef, c.hedef - c.yon), c.yon)) { klipOynuyor = true; klipler.oynat(Math.min(c.hedef, c.hedef - c.yon), c.yon); }
   goster();
   adresGuncelle();
-  // Canlı 3D çevirmede tam ekran bindirmeler (ışık, gren) gizlenir; klip oynarken video ucuz olduğundan gren yerinde kalır.
+  // Canlı 3D çevirmede ışık bindirmesi gizlenir; klip oynarken video ucuz olduğundan o da yerinde kalır.
   if (cev.durum.cevirme && !klipOynuyor) document.body.classList.add('cevriliyor');
   if (kare === null && cev.durum.cevirme) kare = requestAnimationFrame(dongu);
 }
@@ -325,9 +336,14 @@ async function basla() {
         import('./masa-klip.js').then(async ({klipSistemi}) => {
           const k = klipSistemi();
           await k.yukle(ortak.duzen);
-          ortak.duzenAbone.push(() => k.yukle(ortak.duzen).then(() => k.hazirla(cev.durum.gorunum, gorunumSayisi(n, cev.durum.tek))));
+          // Düzen değişince eski kareler hemen kalkar: yenileri inene kadar canlı yazı görünür.
+          ortak.duzenAbone.push(() => {
+            const indi = k.yukle(ortak.duzen);
+            yaziKaynagi(); sahne.ciz();
+            indi.then(() => { if (!cev.durum.cevirme) goster(); });
+          });
           klipler = k;
-          k.hazirla(cev.durum.gorunum, gorunumSayisi(n, cev.durum.tek));
+          if (!cev.durum.cevirme) goster();
         }).catch(() => {});
         try { if (sessionStorage.getItem('vipHafif')) hafifKip(); } catch { /* özel gezinme */ }
         ortak.abone.push((y, e, b) => { sahne?.yerlestir(y, e, b); sahne?.ciz(); });

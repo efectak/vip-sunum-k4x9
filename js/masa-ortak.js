@@ -9,6 +9,8 @@ export const ortak = {
   hazir: null,     // Promise<boolean>: masa tarafı resimleri ve 3D'yi hazırladı mı
   abone: [],       // yer değişince çağrılır: (yer, en, boy) => void
   duzenAbone: [],  // düzen (yatay/dikey) yenilenince çağrılır: (veri, acik) => void
+  perde: 0,        // açık yazı katmanının şimdiki saydamlığı (0: kitap kapalı)
+  perdeAbone: [],  // açık yazı katmanının saydamlığı değişince çağrılır (duran sayfa kareleri birlikte belirip solar)
   sahne: null,     // okuyucunun açık sahnesi (ana.js kaydeder; masa-ana geçişte perde()yi çağırır)
   buyut: {acik: false, kayma: {x: 0, y: 0}}, // "Büyüt": kayma ekran pikselidir, masa-ana kırpıp geri yazar
   yenile: null     // masa-ana: görünümü yeniden hesapla ve yerleştir

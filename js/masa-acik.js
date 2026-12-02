@@ -130,11 +130,12 @@ export function acikSahnesi(tuval, {sahne: sahne0, acik: acik0, murekkep}) {
   // Doku değişimi her karede çalışır (sayfa çevirme); gölgelendirici yalnızca doku var/yok değişince yeniden derlenir.
   const mapAyarla = (m, d) => { if ((m.map === null || m.map === undefined) !== (d === null)) m.needsUpdate = true; m.map = d; };
   let tek = false, gorunur = false, yazi = {sol: null, sag: null};
+  let resimden = false;   // true: yazı klip karesinden görünüyor, canlı mürekkep çizilmez (tuval dokunmaları yine alır)
   function guncelle() {
     for (const [ag, i] of [[sol, yazi.sol], [sag, yazi.sag]]) {
       const d = dokuDe(i);
       mapAyarla(ag.material, d);
-      ag.visible = gorunur && d !== null;
+      ag.visible = gorunur && !resimden && d !== null;
     }
     if (tek) sol.visible = false; // telefonda tek sayfa: sol sayfa ekran dışında kalır
   }
@@ -177,7 +178,8 @@ export function acikSahnesi(tuval, {sahne: sahne0, acik: acik0, murekkep}) {
     kalite(k) { kalite = k; if (sonYer) this.yerlestir(...sonYer); },
     boyutla(g, y, tekSayfa) { tek = tekSayfa; guncelle(); },
     // Geçişte masa-ana.js: 0 yazı katmanı görünmez, 1 tam görünür.
-    perde(a) { tuval.style.opacity = String(a); },
+    perde(a) { tuval.style.opacity = String(a); ortak.perde = a; for (const f of ortak.perdeAbone) f(); },
+    resimden(v) { if (v === resimden) return; resimden = v; if (v) yaprakGrubu.visible = false; guncelle(); ciz(); },
     kapali() { gorunur = false; guncelle(); ciz(); },
     kapaliKapak() { return null; }, // kitap masada yer değiştirmez; konumu masa-ana.js bilir
     ac() { gorunur = true; guncelle(); ciz(); return Promise.resolve(); },

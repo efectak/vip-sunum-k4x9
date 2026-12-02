@@ -155,7 +155,8 @@ function cevir(yon) {
   if (c && klipler?.hazirMi(Math.min(c.hedef, c.hedef - c.yon), c.yon)) { klipOynuyor = true; klipler.oynat(Math.min(c.hedef, c.hedef - c.yon), c.yon); }
   goster();
   adresGuncelle();
-  if (cev.durum.cevirme) document.body.classList.add('cevriliyor');   // çevirirken tam ekran bindirmeler gizlenir
+  // Canlı 3D çevirmede tam ekran bindirmeler (ışık, gren) gizlenir; klip oynarken video ucuz olduğundan gren yerinde kalır.
+  if (cev.durum.cevirme && !klipOynuyor) document.body.classList.add('cevriliyor');
   if (kare === null && cev.durum.cevirme) kare = requestAnimationFrame(dongu);
 }
 

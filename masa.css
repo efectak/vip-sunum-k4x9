@@ -81,4 +81,4 @@ html.hafif .masa-ic{will-change:auto;transform:none!important}
 
 /* Sayfa çevirme klipleri (js/masa-klip.js): masa resminin üstüne bölge olarak oturur. */
 .donus-durak{position:absolute;max-width:none;opacity:0;pointer-events:none}
-.donus-klip{position:absolute;max-width:none;opacity:0;transition:opacity .09s linear;pointer-events:none;background:transparent}
+.donus-klip{position:absolute;max-width:none;opacity:0;pointer-events:none;background:transparent}

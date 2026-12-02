@@ -89,12 +89,12 @@ function goster() {
   aracYaz();
 }
 
-// Sayfa yazısı: dururken ve klip oynarken Blender karesinden, klip yoksa veya büyütülünce canlı motordan (js/klip-secim.js).
+// Sayfa yazısı: dururken ve klip oynarken Blender videosundan, klip yoksa veya büyütülünce canlı motordan (js/klip-secim.js).
 function yaziKaynagi() {
   if (!sahne?.resimden) return;
   const d = cev.durum;
   const resimden = yaziResimden({durakHazir: !!klipler?.durakHazir(d.gorunum), buyuk, cevirme: !!d.cevirme, klipOynuyor});
-  // Klip oynarken altta yola çıkılan sayfanın durağı kalır; varılınca yeni durak gelir.
+  // Klip oynarken duran sayfayı klip sistemi yönetir; varılınca yeni duran sayfa gösterilir.
   if (!resimden) klipler?.durak(null);
   else if (!d.cevirme) klipler.durak(d.gorunum);
   sahne.resimden(resimden);
@@ -334,7 +334,8 @@ async function basla() {
         });
         ortak.sahne = sahne;
         import('./masa-klip.js').then(async ({klipSistemi}) => {
-          const k = klipSistemi();
+          // Bir video sonradan inerse duran sayfa resimden videoya geçer.
+          const k = klipSistemi(() => { if (klipler && !cev.durum.cevirme) goster(); });
           await k.yukle(ortak.duzen);
           // Düzen değişince eski kareler hemen kalkar: yenileri inene kadar canlı yazı görünür.
           ortak.duzenAbone.push(() => {

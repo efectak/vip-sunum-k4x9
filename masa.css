@@ -81,4 +81,6 @@ html.hafif .masa-ic{will-change:auto;transform:none!important}
 
 /* Sayfa çevirme klipleri (js/masa-klip.js): masa resminin üstüne bölge olarak oturur. */
 .donus-durak{position:absolute;max-width:none;opacity:0;pointer-events:none}
-.donus-klip{position:absolute;max-width:none;opacity:0;pointer-events:none;background:transparent}
+/* Döndürme gözle görülmez (kenarda 0,13 px); amacı kamera kayarken videonun tam piksele yapışmasını önlemek.
+   Yapışırsa kitap 1 px'lik sıçramalarla, masa ise akıcı kayar ve takılma görünür. Kaldırma. */
+.donus-klip{position:absolute;max-width:none;opacity:0;pointer-events:none;background:transparent;transform:rotate(.01deg)}

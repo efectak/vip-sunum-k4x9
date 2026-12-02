@@ -25,8 +25,8 @@ if (!hareketsiz) {
   $$('.kitaplik-kart img').forEach(e => ekle(e, 0.12, 1.2));
   $$('.galeri .foto').forEach((e, i) => ekle(e, [0.07, -0.05, 0.1, -0.03, 0.06, -0.08, 0.04][i % 7]));
   $$('.kadro figure').forEach((e, i) => ekle(e, [0.06, -0.04, 0.09][i % 3]));
-  $$('section h2').forEach(e => ekle(e, -0.05));
-  $$('.iki > *').forEach((e, i) => ekle(e, i % 2 ? -0.04 : 0.05));
+  // Yazılar (başlık, paragraf, düğme) paralaksa girmez: ayrı hızlarda kayınca iç içe biniyorlardı. Yalnız görseller kayar.
+  $$('.iki > figure, .iki > img, .iki > picture').forEach((e, i) => ekle(e, i % 2 ? -0.04 : 0.05));
 }
 const heroTuval = document.getElementById('tuval'), heroAlt = document.querySelector('.sahne-alt');
 let bekliyor = false;
@@ -57,8 +57,9 @@ addEventListener('resize', () => { for (const o of paralaksOgeler) o.ust = undef
 addEventListener('load', () => {
   for (const o of paralaksOgeler) o.ust = undefined;
   // Masadan "Ana sayfa" ile dönünce (#kitaplik-bolum) görüntüler yüklendikten sonra kart yeniden ortalanır.
-  const hedefEl = location.hash.length > 1 ? document.querySelector(location.hash) : null;
-  if (hedefEl && hedefEl.id === 'kitaplik-bolum') scrollTo({top: Math.max(0, mutlakUst(hedefEl) - 70), behavior: 'instant'});
+  const hedefEl = document.getElementById('kitaplik-bolum');
+  if (kok.classList.contains('donus')) scrollTo({top: Math.max(0, mutlakUst(hedefEl) - 70), behavior: 'instant'});
+  else if (!location.hash) scrollTo({top: 0, behavior: 'instant'});
   planla();
 });
 planla();

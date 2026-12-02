@@ -232,7 +232,7 @@ async function kur() {
     await acikImg.decode();
     if (benim !== sira) return;
     acikVeri = acikSozu;
-    ortak.veri = sahne; ortak.acik = acikSozu;
+    ortak.veri = sahne; ortak.acik = acikSozu; ortak.duzen = yeni;
     // Kitap açıkken (bağlantıyla gelindi veya ekran döndü) masa doğrudan açık durumda kurulur.
     t = tHedef = kitapAcik() ? 1 : 0;
     katmanlar();

@@ -32,6 +32,7 @@ $('ara').href = `tel:${kitap.telefon}`;
 $('ara').textContent = kitap.telefonYazi;
 
 const cev = cevirici({n, tek: tekSayfaMi(innerWidth, innerHeight)});
+let klipler = null; // önceden çizilmiş sayfa çevirme klipleri (js/masa-klip.js)
 let sahne = null, murekkep = null; // murekkep: masada sayfaların şeffaf yazı tuvalleri
 let acik = false;
 let buyuk = false, kayma = {x: 0, y: 0};
@@ -76,15 +77,21 @@ function aracYaz() {
   $('ileri').disabled = son;
 }
 
+let klipOynuyor = false;
 function goster() {
   const d = cev.durum;
+  if (d.cevirme && klipOynuyor) { aracYaz(); return; }   // klip oynarken canlı 3D çizilmez
   if (d.cevirme) sahne.yaprak(d.cevirme, d.cevirme.yaprakT);
-  else sahne.goster(gorunum(d.gorunum, n, d.tek));
+  else {
+    sahne.goster(gorunum(d.gorunum, n, d.tek));
+    klipler?.hazirla(d.gorunum, gorunumSayisi(n, d.tek));
+  }
   sahne.ciz();
   aracYaz();
 }
 
 function donguDurdur() {
+  if (klipOynuyor) { klipOynuyor = false; klipler?.durdur(true); }
   if (kare !== null) cancelAnimationFrame(kare);
   kare = onceki = null;
   kareler.length = 0;
@@ -104,7 +111,12 @@ function dongu(zaman) {
   if (gosterge && onceki !== null) kareler.push(gecen); // sınırlanmamış gerçek süre
   onceki = zaman;
   // Arka plandan dönüşte yaprak sıçramasın diye bir kare en çok 50 ms sayılır.
-  const suruyor = cev.ilerlet(Math.min(gecen, 50));
+  let suruyor;
+  if (klipOynuyor) {
+    // Klip süreyi belirler: bitince çevirme tamamlanır (canlı yazı katmanı geri gelir).
+    suruyor = klipler.suruyor();
+    if (!suruyor) { klipOynuyor = false; cev.git(hedefSayfa()); klipler.durdur(); }
+  } else suruyor = cev.ilerlet(Math.min(gecen, 50));
   goster();
   if (masaSayfasi && gecen < 500) { turKare++; if (turKare > 3) turToplam += gecen; }   // ilk kareler ısınma sayılır
   if (suruyor) kare = requestAnimationFrame(dongu);
@@ -136,7 +148,11 @@ function buyutAyarla(yeni) {
 function cevir(yon) {
   if (!acik) return;
   if (buyuk) buyutAyarla(false);
+  if (klipOynuyor) { klipOynuyor = false; klipler.durdur(true); }
   cev.iste(yon);
+  const c = cev.durum.cevirme;
+  // Hazır bir klip varsa çevirme onunla oynar; yoksa canlı 3D yaprak.
+  if (c && klipler?.hazirMi(Math.min(c.hedef, c.hedef - c.yon), c.yon)) { klipOynuyor = true; klipler.oynat(Math.min(c.hedef, c.hedef - c.yon), c.yon); }
   goster();
   adresGuncelle();
   if (cev.durum.cevirme) document.body.classList.add('cevriliyor');   // çevirirken tam ekran bindirmeler gizlenir
@@ -305,6 +321,13 @@ async function basla() {
           murekkep
         });
         ortak.sahne = sahne;
+        import('./masa-klip.js').then(async ({klipSistemi}) => {
+          const k = klipSistemi();
+          await k.yukle(ortak.duzen);
+          ortak.duzenAbone.push(() => k.yukle(ortak.duzen).then(() => k.hazirla(cev.durum.gorunum, gorunumSayisi(n, cev.durum.tek))));
+          klipler = k;
+          k.hazirla(cev.durum.gorunum, gorunumSayisi(n, cev.durum.tek));
+        }).catch(() => {});
         try { if (sessionStorage.getItem('vipHafif')) hafifKip(); } catch { /* özel gezinme */ }
         ortak.abone.push((y, e, b) => { sahne?.yerlestir(y, e, b); sahne?.ciz(); });
         ortak.duzenAbone.push((v, a) => sahne?.duzenDegis({sahne: v, acik: a}));

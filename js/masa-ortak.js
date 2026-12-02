@@ -2,6 +2,7 @@
 // ana.js (okuyucu: sayfalar, düğmeler, adres). Okuyucu masanın kamerasını ve yerleşimini buradan okur.
 export const ortak = {
   veri: null,      // sahne.json
+  duzen: null,     // 'yatay' | 'dikey'
   acik: null,      // acik.json
   yer: null,       // şimdiki kapla() sonucu: {olcek, tamEn, tamBoy, x, y}
   en: 0, boy: 0,   // pencere

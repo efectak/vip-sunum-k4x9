@@ -127,21 +127,24 @@
         background:linear-gradient(transparent,rgba(10,28,69,.78));color:#fff;font-weight:600;line-height:1.35}
   .kitaplik-alt b{font-size:clamp(20px,2.4vw,30px);font-weight:800;letter-spacing:-.02em}
   .kitaplik-alt .dugme.dolu{background:#fff;border-color:#fff;color:var(--lacivert);flex:none}
-  /* Lacivert yüzey alttan süpürerek ekranı kaplar, logo belirir, sonra masa yumuşakça gelir (Daylight geçişi gibi). */
-  /* Daylight tarzı kare geçişi: Kitaplık kartı olduğu yerden büyüyüp ekranı doldurur, sonra lacivert yüzey ve logo gelir (masa sayfasının perdesiyle aynı).
-     Dönüşte tersi: lacivert yüzey solar, ekranı dolduran kare kartın yerine küçülür. */
-  .kitaplik{position:fixed;inset:0;z-index:42;background:#0a2a6b;opacity:0;visibility:hidden;pointer-events:none;
-        transition:opacity .55s ease,visibility 0s .55s}
-  .kitaplik.acik{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .55s ease 0s,visibility 0s}
-  html.donus .kitaplik{opacity:1;visibility:visible;transition:none}
-  .kitaplik-klon{position:fixed!important;z-index:41;margin:0!important;transform:none!important;opacity:1!important;pointer-events:none;
-        transition:top 1.05s cubic-bezier(.76,0,.24,1),left 1.05s cubic-bezier(.76,0,.24,1),width 1.05s cubic-bezier(.76,0,.24,1),height 1.05s cubic-bezier(.76,0,.24,1),border-radius 1.05s cubic-bezier(.76,0,.24,1)}
-  .kitaplik-klon img{height:100%!important;max-height:none!important;width:100%;object-fit:cover}
-  .kitaplik-klon .kitaplik-alt{transition:opacity .35s ease}
-  .kitaplik-klon.buyuyor .kitaplik-alt{opacity:0}
-  .kitaplik-bekle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;font-weight:700;letter-spacing:-.01em}
+  /* Geçiş katmanı: kartın resmi büyüyüp ders masasının ilk karesine birebir oturur (arada ekran yok). Dönüşte tersi.
+     Işık ve gren masadakiyle aynıdır; böylece sayfa değiştiği anda görüntü değişmez. */
+  .gecis{position:fixed;inset:0;z-index:42;overflow:hidden;pointer-events:none;clip-path:inset(0px 0px 0px 0px round 0px);
+        transition:clip-path 1.05s cubic-bezier(.76,0,.24,1),opacity .3s ease}
+  .gecis[hidden]{display:none}
+  .gecis-resim{position:absolute;max-width:none!important;transform-origin:0 0;transition:transform 1.05s cubic-bezier(.76,0,.24,1)}
+  .gecis-isik,.gecis-gren{position:absolute;inset:0;opacity:0;transition:opacity .7s ease .35s}
+  .gecis-isik{overflow:hidden;background:radial-gradient(ellipse at 50% 46%,rgba(14,10,20,0) 55%,rgba(14,10,20,.22) 100%)}
+  .gecis-isik i{position:absolute;left:0;top:0;width:70vmax;height:70vmax;margin:-35vmax 0 0 -35vmax;transform:translate3d(32vw,22vh,0);
+        background:radial-gradient(closest-side,rgba(255,206,140,.22),rgba(255,206,140,0))}
+  .gecis-gren{background:url(gorsel/gren.png);background-size:256px 256px}
+  .gecis.dolu .gecis-isik{opacity:1}
+  .gecis.dolu .gecis-gren{opacity:.2}
+  .gecis-yazi{position:absolute;transition:opacity .35s ease .5s}
+  .gecis.dolu .gecis-yazi{opacity:0;transition-delay:0s}
+  .gecis.aninda,.gecis.aninda *{transition:none!important}
+  html.donus body{overflow:hidden}
   body.kitaplik-acik{overflow:hidden}
-  @media (prefers-reduced-motion:reduce){.kitaplik,.kitaplik-klon{transition:none!important}}
 
   @media (min-width:901px) and (max-height:640px){
     .sahne{--kt:14%;--ky:32%}
@@ -167,7 +170,7 @@
 <script>
 document.documentElement.classList.add('js');
 // Masadan "Ana sayfa" ile dönüldüyse (bayrak masa sayfasında konur) geçişin devamı oynar ve Kitaplık kartına inilir; yoksa sayfa en üstten başlar (F5 dahil).
-try { if (sessionStorage.getItem('vip-donus')) { sessionStorage.removeItem('vip-donus'); document.documentElement.classList.add('donus'); } } catch (e) {}
+try { window.vipDonus = sessionStorage.getItem('vip-donus'); if (window.vipDonus) { sessionStorage.removeItem('vip-donus'); document.documentElement.classList.add('donus'); } } catch (e) {}
 if (!document.documentElement.classList.contains('donus') && location.hash === '#kitaplik-bolum') history.replaceState(null, '', location.pathname + location.search);
 if (/[?&]taslak/.test(location.search)) document.documentElement.classList.add('taslak');
 // Açılış bir ziyarette bir kez oynar. İlk çizimden önce karar verilir; ?acilis ile zorla oynatılır.
@@ -183,6 +186,30 @@ if (/[?&]taslak/.test(location.search)) document.documentElement.classList.add('
 </script>
 </head>
 <body>
+
+<div class="gecis" id="gecis" hidden aria-hidden="true">
+  <img class="gecis-resim" id="gecis-resim" alt="" decoding="sync">
+  <div class="gecis-isik"><i id="gecis-isik"></i></div>
+  <div class="gecis-gren"></div>
+</div>
+<script id="donus-betigi">
+/* Masadan dönüldüyse masa ilk boyamada ekrandadır (ölçüyü js/masa-sayfa.js bırakır); sonra karta küçülür. */
+(function () {
+  var v = null;
+  try { v = JSON.parse(window.vipDonus); } catch (e) {}
+  if (!v || !v.kare || (innerWidth / innerHeight < 1) !== (v.duzen === 'dikey')) return;
+  var g = document.getElementById('gecis'), r = document.getElementById('gecis-resim');
+  var k = Math.max(innerWidth / v.en, innerHeight / v.boy);   /* ekran biraz farklıysa ortadan büyütülür: boşluk kalmaz */
+  r.src = 'masa/' + v.duzen + '/referans.jpg';
+  r.style.left = innerWidth / 2 + (v.kare.left - v.en / 2) * k + 'px';
+  r.style.top = innerHeight / 2 + (v.kare.top - v.boy / 2) * k + 'px';
+  r.style.width = v.kare.width * k + 'px';
+  r.style.height = v.kare.height * k + 'px';
+  if (v.isik) document.getElementById('gecis-isik').style.transform = v.isik;
+  g.classList.add('dolu');
+  g.hidden = false;
+})();
+</script>
 
 <header class="ust">
   <a class="marka" href="#ust" aria-label="VIP Kampüs Akademi, sayfa başı"><img src="gorsel/isaret-lacivert.png" alt=""><span>VIP Kampüs Akademi</span></a>
@@ -446,10 +473,6 @@ addEventListener('keydown', e => { if (e.key === 'Escape') acilisBitir(); });
 addEventListener('scroll', () => { if (scrollY > 40 && kok.classList.contains('acilis')) acilisBitir(); }, {passive:true});
 if (kok.classList.contains('acilis')) acilisOynat();
 </script>
-<!-- Kitaplık: tam ekran katman, içinde ders masası (masa.html?gomulu) -->
-<div class="kitaplik" id="kitaplik" aria-hidden="true" inert>
-  <div class="kitaplik-bekle" id="kitaplik-bekle" aria-live="polite"><img src="gorsel/isaret.png" alt="" width="64"><span>Kitaplık</span></div>
-</div>
 <script type="module" src="js/anasayfa-kitaplik.js"></script>
 <script type="module" src="js/anasayfa-yumusak.js"></script>
 </body>

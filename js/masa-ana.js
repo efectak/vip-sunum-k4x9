@@ -1,6 +1,7 @@
 // Ders masası sayfası: önce hazır resim, 3D hazır olunca boş masa + canlı kitap. Kitabı açınca kitap
 // masada açılır: açık kitabın hazır resmi (#acik) ve üstünde canlı yazı katmanı (#yazi-tuval, masa-acik.js).
 import {kapla, ekranda} from './masa-kamera.js';
+import {PAR_ZOOM} from './gecis-karesi.js';
 import {cokgendeMi} from './masa-gecis.js';
 import {DINLENME, hedefDurus, yaklas} from './masa-hareket.js';
 import {acikGorunum, araGorunum, buyutKaydir, panelPayi, BUYUT} from './masa-gorunum.js';
@@ -31,9 +32,10 @@ let t = 0, tHedef = 0;
 // Fare ışığı ve kamera sürüklenmesi: imleç hareket edince ışık onu izler, bakış açısı (kırpma) birkaç piksel kayar.
 // hx, hy: hedef (-1..1); x, y: yumuşatılmış şimdiki değer. "Hareketi azalt" açıksa ışık ve kamera kımıldamaz.
 const par = {x: 0, y: 0, hx: 0, hy: 0, ix: 0.32, iy: 0.22, ihx: 0.32, ihy: 0.22};
-const PAR_ZOOM = 1.075, PAR_PX = 64;    // kapalıyken yakınlık ve en çok kayma (px); açıkken ikisi de azalır
+const PAR_PX = 64;                      // en çok kayma (px); kapalıyken yakınlık PAR_ZOOM; açıkken ikisi de azalır
 const masaIc = document.getElementById('masa-ic');
 const gecis = {tx: 0, ty: 0, s: 1};     // iç kabın şimdiki dönüşümü (tıklama isabeti için)
+let ayriliyor = false;                   // ana sayfaya dönülüyor: fare izlenmez, masa hızla dinlenme yerine döner
 const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isikParilti = document.getElementById('isik-parilti');
 const hafifMi = () => document.documentElement.classList.contains('hafif'); // yavaş cihaz: paralaks ve ışık kapalı
@@ -189,8 +191,8 @@ async function kur() {
     await resimYukle(new Image(), resim);
     if (benim !== sira) return;
     veri = acikVeri = null;
-    serbest(referans);
-    referans.src = resim;
+    // Aynı resim zaten yerindeyse (ana sayfadan gelindi) çerçevesi bozulmaz; yoksa görüntü bir an sıçrar.
+    if (referans.getAttribute('src') !== resim) { serbest(referans); referans.src = resim; }
     await referans.decode();
     if (benim !== sira) return;
     yalnizResim();
@@ -249,7 +251,7 @@ function ilkSonucuBildir(tamam) {
   if (ilkSonuc) return;
   ilkSonuc = true;
   hazirCoz(tamam);
-  dispatchEvent(new Event('masa-hazir')); // giriş perdesi (masa-sayfa.js) kalkar
+  dispatchEvent(new Event('masa-hazir'));
   if (gomulu) parent.postMessage({vip: 'masa-hazir', tamam}, location.origin);
 }
 
@@ -257,13 +259,13 @@ function dongu(zaman) {
   if (!masa) { kare = onceki = null; return; }
   const gecen = onceki === null ? 16 : Math.min(zaman - onceki, 50);
   onceki = zaman;
-  const adim = yaklas(durus, hedef, gecen);
+  const adim = yaklas(durus, hedef, ayriliyor ? gecen * 3 : gecen);
   const durusDegisti = Object.keys(DINLENME).some(k => Math.abs(adim.durus[k] - durus[k]) > 1e-5);
   durus = adim.durus;
   const dt = gecen / GECIS_MS;
   const eskiT = t;
   t = tHedef > t ? Math.min(tHedef, t + dt) : Math.max(tHedef, t - dt);
-  const kayiyor = paralaksAdim(gecen);
+  const kayiyor = paralaksAdim(ayriliyor ? gecen * 3 : gecen);
   if (t !== eskiT) { katmanlar(); yerlestir(); }
   else if (durusDegisti) uygula();   // yalnız eğim/parlama değiştiyse canlı kitap yeniden çizilir (paralaks yalnız CSS dönüşümüdür)
   if (adim.bitti && t === tHedef && !kayiyor) { kare = onceki = null; karsilastirma?.olc(); }
@@ -343,10 +345,12 @@ function yonel(isaretci) {
 }
 
 const hareket = e => {
-  if (e.target.closest?.('.surgu')) return; // sürgüyü çekerken kitap eğilmesin
+  if (ayriliyor || e.target.closest?.('.surgu')) return; // sürgüyü çekerken kitap eğilmesin
   yonel({x: (e.clientX / innerWidth) * 2 - 1, y: (e.clientY / innerHeight) * 2 - 1});
 };
 const birak = () => yonel(null);
+addEventListener('masa-ayril', () => { ayriliyor = true; birak(); });
+addEventListener('pageshow', e => { if (e.persisted) ayriliyor = false; });
 // Masadaki kitaba dokunmak "Kitabı aç" ile aynıdır (3D yoksa yazı görünümünü açar).
 function kitapUstunde(e) {
   if (!veri || !sonYer || kitapAcik() || e.target.closest?.('button, a, input, dialog, .ust')) return false;
